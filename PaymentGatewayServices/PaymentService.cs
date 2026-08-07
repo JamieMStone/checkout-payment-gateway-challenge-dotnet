@@ -1,4 +1,5 @@
-﻿using PaymentGateway.Api.Models.Requests;
+﻿using PaymentGateway.Api.Models;
+using PaymentGateway.Api.Models.Requests;
 using PaymentGateway.Api.Models.Responses;
 
 namespace PaymentGateway.Api.Services
@@ -32,14 +33,27 @@ namespace PaymentGateway.Api.Services
         {
             var response = await _PaymentProviderClient.ProcessPaymentAsync(MapToProviderRequest(postPaymentRequest));
 
-            return new PostPaymentResponse();
+            var paymentResponse = new PostPaymentResponse
+            {
+                Id = Guid.NewGuid(),
+                Status = response.Authorized ? PaymentStatus.Authorized : PaymentStatus.Declined,
+                CardNumberLastFour = int.Parse(postPaymentRequest.CardNumber[^4..]),
+                ExpiryMonth = postPaymentRequest.ExpiryMonth,
+                ExpiryYear = postPaymentRequest.ExpiryYear,
+                Currency = postPaymentRequest.Currency,
+                Amount = postPaymentRequest.Amount
+            };
+
+            _PaymentsRepository.Add(paymentResponse);
+
+            return paymentResponse;
         }
 
         private PaymentProviderRequest MapToProviderRequest(PostPaymentRequest postPaymentRequest)
         {
             return new PaymentProviderRequest
             {
-                CardNumber = postPaymentRequest.CardNumber.ToString(),
+                CardNumber = postPaymentRequest.CardNumber,
                 ExpiryDate = $"{postPaymentRequest.ExpiryMonth.ToString().PadLeft(2, '0')}/{postPaymentRequest.ExpiryYear}",
                 Currency = postPaymentRequest.Currency,
                 Amount = postPaymentRequest.Amount,

@@ -2,12 +2,13 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 
 using PaymentGateway.Api.Models.Requests;
+using PaymentGateway.Services.Models.Responses;
 
 namespace PaymentGateway.Api.Services
 {
     public interface IPaymentProviderClient
     {
-        Task<bool> ProcessPaymentAsync(PaymentProviderRequest postPaymentRequest);
+        Task<PaymentProviderResponse> ProcessPaymentAsync(PaymentProviderRequest postPaymentRequest);
     }
 
     public class PaymentProviderClient : IPaymentProviderClient
@@ -24,7 +25,7 @@ namespace PaymentGateway.Api.Services
             _httpClient = httpClientFactory.CreateClient("PaymentProvider");
         }
 
-        public async Task<bool> ProcessPaymentAsync(PaymentProviderRequest paymentProviderRequest)
+        public async Task<PaymentProviderResponse> ProcessPaymentAsync(PaymentProviderRequest paymentProviderRequest)
         {
             using var requestStream = new MemoryStream();
             await JsonSerializer.SerializeAsync(requestStream, paymentProviderRequest, SerializerOptions);
@@ -35,7 +36,20 @@ namespace PaymentGateway.Api.Services
 
             using var httpResponse = await _httpClient.PostAsync("/payments", content);
 
-            return httpResponse.IsSuccessStatusCode;
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                throw new HttpRequestException($"Payment provider request failed with status code: {httpResponse.StatusCode}");
+            } 
+
+            var serializedResponse = JsonSerializer.Deserialize<PaymentProviderResponse>(await httpResponse.Content.ReadAsStreamAsync(), SerializerOptions);
+
+            if (serializedResponse == null)
+            {
+                // Do not expose response content
+                throw new HttpRequestException($"Payment provider response deserialization failed");
+            }
+
+            return serializedResponse;
         }
     }
 }

@@ -4,8 +4,8 @@ namespace PaymentGateway.Api.Models.Requests;
 
 public class PostPaymentRequest
 {
-    [Required, Length(14, 19)]
-    public int CardNumber { get; set; }
+    [Required, Length(14, 19), RegularExpression(@"^[0-9]+$")]
+    public string CardNumber { get; set; } = "";
     [Required]
     public int ExpiryMonth { get; set; }
     [Required, Length(4, 4)]
