@@ -10,10 +10,10 @@ public class PostPaymentRequest
     public int ExpiryMonth { get; set; }
     [Required, Range(1000, 9999)]
     public int ExpiryYear { get; set; }
-    [Required, Length(3, 3)]
+    [Required, RegularExpression("^(GBP|EUR|USD)$")]
     public string Currency { get; set; } = "";
     [Required]
     public int Amount { get; set; }
-    [Required, Range(100, 999)]
-    public int Cvv { get; set; }
+    [Required, Length(3, 4), RegularExpression(@"^[0-9]+$")]
+    public string Cvv { get; set; } = "";
 }
