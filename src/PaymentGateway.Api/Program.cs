@@ -9,7 +9,13 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<PaymentsRepository>();
+builder.Services.AddSingleton<IPaymentsRepository, PaymentsRepository>();
+builder.Services.AddSingleton<IPaymentService, PaymentService>();
+builder.Services.AddTransient<IPaymentProviderClient, PaymentProviderClient>();
+builder.Services.AddHttpClient("PaymentProvider", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:8080");
+});
 
 var app = builder.Build();
 
