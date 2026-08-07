@@ -30,10 +30,21 @@ namespace PaymentGateway.Api.Services
 
         public async Task<PostPaymentResponse> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest)
         {
-
-            var response = await _PaymentProviderClient.ProcessPaymentAsync(postPaymentRequest);
+            var response = await _PaymentProviderClient.ProcessPaymentAsync(MapToProviderRequest(postPaymentRequest));
 
             return new PostPaymentResponse();
+        }
+
+        private PaymentProviderRequest MapToProviderRequest(PostPaymentRequest postPaymentRequest)
+        {
+            return new PaymentProviderRequest
+            {
+                CardNumber = postPaymentRequest.CardNumber.ToString(),
+                ExpiryDate = $"{postPaymentRequest.ExpiryMonth.ToString().PadLeft(2, '0')}/{postPaymentRequest.ExpiryYear}",
+                Currency = postPaymentRequest.Currency,
+                Amount = postPaymentRequest.Amount,
+                Cvv = postPaymentRequest.Cvv
+            };
         }
     }
 }

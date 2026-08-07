@@ -7,7 +7,7 @@ namespace PaymentGateway.Api.Services
 {
     public interface IPaymentProviderClient
     {
-        Task<bool> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest);
+        Task<bool> ProcessPaymentAsync(PaymentProviderRequest postPaymentRequest);
     }
 
     public class PaymentProviderClient : IPaymentProviderClient
@@ -24,10 +24,11 @@ namespace PaymentGateway.Api.Services
             _httpClient = httpClientFactory.CreateClient("PaymentProvider");
         }
 
-        public async Task<bool> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest)
+        public async Task<bool> ProcessPaymentAsync(PaymentProviderRequest paymentProviderRequest)
         {
             using var requestStream = new MemoryStream();
-            await JsonSerializer.SerializeAsync(requestStream, postPaymentRequest, SerializerOptions);
+            await JsonSerializer.SerializeAsync(requestStream, paymentProviderRequest, SerializerOptions);
+            requestStream.Position = 0;
 
             using var content = new StreamContent(requestStream);
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
