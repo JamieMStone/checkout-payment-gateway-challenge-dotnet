@@ -31,6 +31,11 @@ namespace PaymentGateway.Api.Services
 
         public async Task<PostPaymentResponse> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest)
         {
+            if (!IsExpiryInFuture(postPaymentRequest.ExpiryMonth, postPaymentRequest.ExpiryYear))
+            {
+                throw new ArgumentException("Card expiry date must be in the future.");
+            }
+
             var response = await _PaymentProviderClient.ProcessPaymentAsync(MapToProviderRequest(postPaymentRequest));
 
             var paymentResponse = new PostPaymentResponse
@@ -47,6 +52,12 @@ namespace PaymentGateway.Api.Services
             _PaymentsRepository.Add(paymentResponse);
 
             return paymentResponse;
+        }
+
+        private static bool IsExpiryInFuture(int expiryMonth, int expiryYear)
+        {
+            var expiry = new DateOnly(expiryYear, expiryMonth, 1).AddMonths(1).AddDays(-1);
+            return expiry >= DateOnly.FromDateTime(DateTime.UtcNow);
         }
 
         private PaymentProviderRequest MapToProviderRequest(PostPaymentRequest postPaymentRequest)

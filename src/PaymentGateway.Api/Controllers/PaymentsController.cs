@@ -20,9 +20,16 @@ public class PaymentsController : Controller
     [HttpPost]
     public async Task<ActionResult<PostPaymentResponse?>> PostPaymentAsync([FromBody]PostPaymentRequest postPaymentRequest)
     {
-        var payment = await _paymentsService.ProcessPaymentAsync(postPaymentRequest);
+        try
+        {
+            var payment = await _paymentsService.ProcessPaymentAsync(postPaymentRequest);
 
-        return new OkObjectResult(payment);
+            return new OkObjectResult(payment);
+        }
+        catch (ArgumentException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
     }
 
     [HttpGet("{id:guid}")]
