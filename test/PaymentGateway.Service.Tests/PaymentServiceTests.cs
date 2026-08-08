@@ -29,12 +29,25 @@ public class PaymentServiceTests
         var result = await _sut.ProcessPaymentAsync(request);
 
         Assert.Equal(PaymentStatus.Authorized, result.Status);
-        Assert.Equal(8877, result.CardNumberLastFour);
+        Assert.Equal("8877", result.CardNumberLastFour);
         Assert.Equal(request.ExpiryMonth, result.ExpiryMonth);
         Assert.Equal(request.ExpiryYear, result.ExpiryYear);
         Assert.Equal(request.Currency, result.Currency);
         Assert.Equal(request.Amount, result.Amount);
         Assert.NotEqual(Guid.Empty, result.Id);
+    }
+
+    [Fact]
+    public async Task ProcessPaymentAsync_PreservesLeadingZeros_InCardNumberLastFour()
+    {
+        var request = CreateRequest(cardNumber: "2222405343240007");
+        _paymentProviderClient
+            .Setup(c => c.ProcessPaymentAsync(It.IsAny<PaymentProviderRequest>()))
+            .ReturnsAsync(new PaymentProviderResponse { Authorized = true });
+
+        var result = await _sut.ProcessPaymentAsync(request);
+
+        Assert.Equal("0007", result.CardNumberLastFour);
     }
 
     [Fact]
@@ -112,7 +125,7 @@ public class PaymentServiceTests
         {
             Id = id,
             Status = PaymentStatus.Authorized,
-            CardNumberLastFour = 1234,
+            CardNumberLastFour = "1234",
             ExpiryMonth = 1,
             ExpiryYear = 2030,
             Currency = "GBP",

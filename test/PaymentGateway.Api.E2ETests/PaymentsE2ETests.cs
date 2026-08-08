@@ -63,6 +63,17 @@ public class PaymentsE2ETests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task PostPayment_WithNonPositiveAmount_ReturnsBadRequest()
+    {
+        var request = CreateValidRequest();
+        request.Amount = 0;
+
+        var response = await _client.PostAsJsonAsync("/api/Payments", request, _jsonOptions);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task PostPayment_WithAlphanumericCardNumber_ReturnsBadRequest()
     {
         var request = CreateValidRequest();

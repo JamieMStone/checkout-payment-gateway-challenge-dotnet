@@ -63,7 +63,7 @@ public class PaymentsControllerTests
             Currency = paymentRequest.Currency,
             ExpiryMonth = paymentRequest.ExpiryMonth,
             ExpiryYear = paymentRequest.ExpiryYear,
-            CardNumberLastFour = 8877
+            CardNumberLastFour = "8877"
         };
 
         _mockPaymentService.Setup(s => s.ProcessPaymentAsync(It.IsAny<PostPaymentRequest>()))
@@ -133,6 +133,7 @@ public class PaymentsControllerTests
 
 #region Get Endpoint
 
+    [Fact]
     public async Task GetPaymentReturnsPaymentDetailsSuccessfully()
     {
         // Arrange
@@ -145,7 +146,7 @@ public class PaymentsControllerTests
             ExpiryYear = futureExpiry.Year,
             ExpiryMonth = futureExpiry.Month,
             Amount = 1000,
-            CardNumberLastFour = 1111,
+            CardNumberLastFour = "1111",
             Currency = "GBP"
         };
 

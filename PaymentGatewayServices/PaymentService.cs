@@ -42,7 +42,7 @@ namespace PaymentGateway.Api.Services
             {
                 Id = Guid.NewGuid(),
                 Status = response.Authorized ? PaymentStatus.Authorized : PaymentStatus.Declined,
-                CardNumberLastFour = int.Parse(postPaymentRequest.CardNumber[^4..]),
+                CardNumberLastFour = postPaymentRequest.CardNumber[^4..],
                 ExpiryMonth = postPaymentRequest.ExpiryMonth,
                 ExpiryYear = postPaymentRequest.ExpiryYear,
                 Currency = postPaymentRequest.Currency,
