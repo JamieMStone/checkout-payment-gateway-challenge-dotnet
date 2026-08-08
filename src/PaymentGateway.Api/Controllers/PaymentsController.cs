@@ -11,10 +11,12 @@ namespace PaymentGateway.Api.Controllers;
 public class PaymentsController : Controller
 {
     private readonly IPaymentService _paymentsService;
+    private readonly ILogger<PaymentsController> _logger;
 
-    public PaymentsController(IPaymentService paymentService)
+    public PaymentsController(IPaymentService paymentService, ILogger<PaymentsController> logger)
     {
         _paymentsService = paymentService;
+        _logger = logger;
     }
 
     [HttpPost]
@@ -28,10 +30,12 @@ public class PaymentsController : Controller
         }
         catch (ArgumentException ex)
         {
+            _logger.LogError(ex, "Invalid POST payment request");
             return new BadRequestObjectResult(ex.Message);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "An unexpected error occurred while processing payment");
             return Problem("An unexpected error occurred");
         }
     }
@@ -39,13 +43,21 @@ public class PaymentsController : Controller
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PostPaymentResponse?>> GetPaymentAsync(Guid id)
     {
-        var payment = _paymentsService.GetPayment(id);
-
-        if (payment == null)
+        try
         {
-            return NotFound($"Payment id: {id} not found" );
-        }
+            var payment = _paymentsService.GetPayment(id);
 
-        return new OkObjectResult(payment);
+            if (payment == null)
+            {
+                return NotFound($"Payment id: {id} not found" );
+            }
+
+            return new OkObjectResult(payment);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "An unexpected error occurred while retrieving payment {PaymentId}", id);
+            return Problem("An unexpected error occurred");
+        }
     }
 }
