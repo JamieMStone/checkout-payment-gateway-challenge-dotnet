@@ -95,12 +95,32 @@ public class PaymentServiceTests
     }
 
     [Fact]
-    public async Task ProcessPaymentAsync_ThrowsArgumentException__AndDoesNotCallPaymentProvider_WhenExpiryDateIsInThePast()
+    public void RejectPayment_ReturnsRejectedResponse_WithRequestValuesReturned()
     {
-        var request = CreateRequest(expiryMonth: 1, expiryYear: 2000);
+        var request = CreateRequest(cardNumber: "2222405343248877", expiryMonth: 1, expiryYear: 2000);
 
-        await Assert.ThrowsAsync<ArgumentException>(() => _sut.ProcessPaymentAsync(request));
+        var result = _sut.RejectPayment(request);
+
+        Assert.Equal(PaymentStatus.Rejected, result.Status);
+        Assert.Equal(Guid.Empty, result.Id);
+        Assert.Equal("8877", result.CardNumberLastFour);
+        Assert.Equal(request.ExpiryMonth, result.ExpiryMonth);
+        Assert.Equal(request.ExpiryYear, result.ExpiryYear);
+        Assert.Equal(request.Currency, result.Currency);
+        Assert.Equal(request.Amount, result.Amount);
         _paymentProviderClient.Verify(c => c.ProcessPaymentAsync(It.IsAny<PaymentProviderRequest>()), Times.Never);
+        _paymentsRepository.Verify(r => r.Add(It.IsAny<PostPaymentResponse>()), Times.Never);
+    }
+
+    [Fact]
+    public void RejectPayment_DoesNotThrow_WhenCardNumberIsShorterThanFourDigits()
+    {
+        var request = CreateRequest(cardNumber: "12");
+
+        var result = _sut.RejectPayment(request);
+
+        Assert.Equal(PaymentStatus.Rejected, result.Status);
+        Assert.Equal("12", result.CardNumberLastFour);
     }
 
     [Fact]

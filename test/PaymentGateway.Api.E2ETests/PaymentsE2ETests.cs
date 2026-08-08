@@ -51,37 +51,46 @@ public class PaymentsE2ETests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task PostPayment_WithInvalidExpiryDate_ReturnsBadRequest()
+    public async Task PostPayment_WithInvalidExpiryDate_IsRejected()
     {
         var request = CreateValidRequest();
         request.ExpiryMonth = 1;
         request.ExpiryYear = 2000;
 
         var response = await _client.PostAsJsonAsync("/api/Payments", request, _jsonOptions);
+        var payment = await response.Content.ReadFromJsonAsync<PostPaymentResponse>(_jsonOptions);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(payment);
+        Assert.Equal(PaymentStatus.Rejected, payment!.Status);
     }
 
     [Fact]
-    public async Task PostPayment_WithNonPositiveAmount_ReturnsBadRequest()
+    public async Task PostPayment_WithNonPositiveAmount_IsRejected()
     {
         var request = CreateValidRequest();
         request.Amount = 0;
 
         var response = await _client.PostAsJsonAsync("/api/Payments", request, _jsonOptions);
+        var payment = await response.Content.ReadFromJsonAsync<PostPaymentResponse>(_jsonOptions);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(payment);
+        Assert.Equal(PaymentStatus.Rejected, payment!.Status);
     }
 
     [Fact]
-    public async Task PostPayment_WithAlphanumericCardNumber_ReturnsBadRequest()
+    public async Task PostPayment_WithAlphanumericCardNumber_IsRejected()
     {
         var request = CreateValidRequest();
         request.CardNumber = "22224053432A8877";
 
         var response = await _client.PostAsJsonAsync("/api/Payments", request, _jsonOptions);
+        var payment = await response.Content.ReadFromJsonAsync<PostPaymentResponse>(_jsonOptions);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(payment);
+        Assert.Equal(PaymentStatus.Rejected, payment!.Status);
     }
 
     [Fact]

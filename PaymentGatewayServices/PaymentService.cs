@@ -9,6 +9,7 @@ namespace PaymentGateway.Api.Services
     {
         Task<PostPaymentResponse> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest);
         PostPaymentResponse? GetPayment(Guid id);
+        PostPaymentResponse RejectPayment(PostPaymentRequest postPaymentRequest);
     }
 
     public class PaymentService : IPaymentService
@@ -59,6 +60,23 @@ namespace PaymentGateway.Api.Services
             var expiry = new DateOnly(expiryYear, expiryMonth, 1).AddMonths(1).AddDays(-1);
             return expiry >= DateOnly.FromDateTime(DateTime.UtcNow);
         }
+
+        public PostPaymentResponse RejectPayment(PostPaymentRequest postPaymentRequest)
+        {
+            return new PostPaymentResponse
+            {
+                Id = Guid.Empty,
+                Status = PaymentStatus.Rejected,
+                CardNumberLastFour = GetLastFourDigitsOrEmpty(postPaymentRequest.CardNumber),
+                ExpiryMonth = postPaymentRequest.ExpiryMonth,
+                ExpiryYear = postPaymentRequest.ExpiryYear,
+                Currency = postPaymentRequest.Currency,
+                Amount = postPaymentRequest.Amount
+            };
+        }
+
+        private static string GetLastFourDigitsOrEmpty(string cardNumber) =>
+            string.IsNullOrEmpty(cardNumber) ? "" : cardNumber[Math.Max(0, cardNumber.Length - 4)..];
 
         private PaymentProviderRequest MapToProviderRequest(PostPaymentRequest postPaymentRequest)
         {

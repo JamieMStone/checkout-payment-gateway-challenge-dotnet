@@ -49,7 +49,7 @@ public class PaymentsControllerTests
         {
             CardNumber = "2222405343248877",
             ExpiryMonth = 12,
-            ExpiryYear = 2025,
+            ExpiryYear = DateTime.UtcNow.Year + 1,
             Amount = 1000,
             Currency = "GBP",
             Cvv = "123"
@@ -80,28 +80,42 @@ public class PaymentsControllerTests
     }
 
     [Fact]
-    public async Task PostPaymentReturnsBadRequestAndLogsWhenArgumentExceptionThrownFromService()
+    public async Task PostPaymentReturnsBadRequestWithRejectedStatusWhenServiceRejectsPayment()
     {
         // Arrange
         var paymentRequest = new PostPaymentRequest
         {
             CardNumber = "4111111111111111",
             ExpiryMonth = 12,
-            ExpiryYear = 2025,
+            ExpiryYear = DateTime.UtcNow.Year + 1,
             Amount = 1000,
-            Currency = "GBP",
+            Currency = "XYZ",
             Cvv = "123"
         };
 
-        _mockPaymentService.Setup(s => s.ProcessPaymentAsync(It.IsAny<PostPaymentRequest>()))
-            .ThrowsAsync(new ArgumentException("Card expiry date must be in the future."));
+        var rejectedPayment = new PostPaymentResponse
+        {
+            Id = Guid.Empty,
+            Status = PaymentStatus.Rejected,
+            Amount = paymentRequest.Amount,
+            Currency = paymentRequest.Currency,
+            ExpiryMonth = paymentRequest.ExpiryMonth,
+            ExpiryYear = paymentRequest.ExpiryYear,
+            CardNumberLastFour = "1111"
+        };
+
+        _mockPaymentService.Setup(s => s.RejectPayment(It.IsAny<PostPaymentRequest>()))
+            .Returns(rejectedPayment);
 
         // Act
         var response = await _client.PostAsJsonAsync("/api/Payments", paymentRequest, _jsonOptions);
+        var responsePayment = await response.Content.ReadFromJsonAsync<PostPaymentResponse>(_jsonOptions);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        _mockLogger.VerifyLogInformation("Invalid POST payment request");
+        Assert.NotNull(responsePayment);
+        Assert.Equal(PaymentStatus.Rejected, responsePayment!.Status);
+        _mockPaymentService.Verify(s => s.ProcessPaymentAsync(It.IsAny<PostPaymentRequest>()), Times.Never);
     }
 
     [Fact]
@@ -112,7 +126,7 @@ public class PaymentsControllerTests
         {
             CardNumber = "4111111111111111",
             ExpiryMonth = 12,
-            ExpiryYear = 2025,
+            ExpiryYear = DateTime.UtcNow.Year + 1,
             Amount = 1000,
             Currency = "GBP",
             Cvv = "123"

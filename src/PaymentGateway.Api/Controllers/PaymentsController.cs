@@ -11,6 +11,7 @@ public class PaymentsController : Controller
 {
     private readonly IPaymentService _paymentsService;
     private readonly ILogger<PaymentsController> _logger;
+    private const string InvalidPaymentRequest = "Rejecting invalid POST payment request: {Errors}";
 
     public PaymentsController(IPaymentService paymentService, ILogger<PaymentsController> logger)
     {
@@ -21,6 +22,12 @@ public class PaymentsController : Controller
     [HttpPost]
     public async Task<ActionResult<PostPaymentResponse?>> PostPaymentAsync([FromBody]PostPaymentRequest postPaymentRequest)
     {
+        if (!ModelState.IsValid)
+        {
+            _logger.LogInformation(InvalidPaymentRequest, ModelState);
+            return new BadRequestObjectResult(_paymentsService.RejectPayment(postPaymentRequest));
+        }
+
         try
         {
             var payment = await _paymentsService.ProcessPaymentAsync(postPaymentRequest);
@@ -29,8 +36,8 @@ public class PaymentsController : Controller
         }
         catch (ArgumentException ex)
         {
-            _logger.LogInformation(ex, "Invalid POST payment request");
-            return new BadRequestObjectResult(ex.Message);
+            _logger.LogInformation(ex, InvalidPaymentRequest, ModelState);
+            return new BadRequestObjectResult(_paymentsService.RejectPayment(postPaymentRequest));
         }
         catch (Exception ex)
         {
