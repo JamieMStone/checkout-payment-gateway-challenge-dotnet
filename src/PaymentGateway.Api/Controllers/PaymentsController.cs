@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-
 using PaymentGateway.Api.Models.Requests;
 using PaymentGateway.Api.Models.Responses;
 using PaymentGateway.Api.Services;
@@ -30,7 +29,7 @@ public class PaymentsController : Controller
         }
         catch (ArgumentException ex)
         {
-            _logger.LogError(ex, "Invalid POST payment request");
+            _logger.LogInformation(ex, "Invalid POST payment request");
             return new BadRequestObjectResult(ex.Message);
         }
         catch (Exception ex)

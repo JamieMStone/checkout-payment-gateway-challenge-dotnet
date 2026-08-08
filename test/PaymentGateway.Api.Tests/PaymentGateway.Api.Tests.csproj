@@ -8,8 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="6.0.24" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.8" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Microsoft.TestPlatform.TestHost" Version="17.11.1" GeneratePathProperty="true" />
+    <PackageReference Include="Moq" Version="4.20.70" />
     <PackageReference Include="xunit" Version="2.4.1" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -23,6 +25,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PaymentGateway.Api\PaymentGateway.Api.csproj" />
+    <ProjectReference Include="..\PaymentGateway.TestCommon\PaymentGateway.TestCommon.csproj" />
   </ItemGroup>
+
+  <Target Name="CopyTestHostDepsJson" AfterTargets="Build">
+    <Copy SourceFiles="$(PkgMicrosoft_TestPlatform_TestHost)\lib\netcoreapp3.1\testhost.deps.json" DestinationFolder="$(OutDir)" Condition="Exists('$(PkgMicrosoft_TestPlatform_TestHost)\lib\netcoreapp3.1\testhost.deps.json')" />
+  </Target>
 
 </Project>
