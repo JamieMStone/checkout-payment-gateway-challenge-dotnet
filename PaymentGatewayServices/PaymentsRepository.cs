@@ -5,7 +5,7 @@ namespace PaymentGateway.Api.Services;
 public interface IPaymentsRepository
 {
     void Add(PostPaymentResponse payment);
-    PostPaymentResponse Get(Guid id);
+    PostPaymentResponse? Get(Guid id);
 }
 
 public class PaymentsRepository : IPaymentsRepository
@@ -17,7 +17,7 @@ public class PaymentsRepository : IPaymentsRepository
         Payments.Add(payment);
     }
 
-    public PostPaymentResponse Get(Guid id)
+    public PostPaymentResponse? Get(Guid id)
     {
         return Payments.FirstOrDefault(p => p.Id == id);
     }

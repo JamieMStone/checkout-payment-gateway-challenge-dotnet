@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 
 using PaymentGateway.Api.Models.Requests;
+using PaymentGateway.Services.Models;
 using PaymentGateway.Services.Models.Responses;
 
 namespace PaymentGateway.Api.Services
@@ -38,15 +39,15 @@ namespace PaymentGateway.Api.Services
 
             if (!httpResponse.IsSuccessStatusCode)
             {
-                throw new HttpRequestException($"Payment provider request failed with status code: {httpResponse.StatusCode}");
-            } 
+                throw new PaymentProviderException($"Payment provider request failed with status code: {httpResponse.StatusCode}");
+            }
 
             var serializedResponse = JsonSerializer.Deserialize<PaymentProviderResponse>(await httpResponse.Content.ReadAsStreamAsync(), SerializerOptions);
 
             if (serializedResponse == null)
             {
-                // Do not expose response content
-                throw new HttpRequestException($"Payment provider response deserialization failed");
+                // Do not expose response content, it may contain sensitive information. Throw a generic exception.
+                throw new PaymentProviderException($"Payment provider response deserialization failed");
             }
 
             return serializedResponse;

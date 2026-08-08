@@ -8,7 +8,7 @@ namespace PaymentGateway.Api.Services
     public interface IPaymentService
     {
         Task<PostPaymentResponse> ProcessPaymentAsync(PostPaymentRequest postPaymentRequest);
-        PostPaymentResponse GetPayment(Guid id);
+        PostPaymentResponse? GetPayment(Guid id);
     }
 
     public class PaymentService : IPaymentService
@@ -24,7 +24,7 @@ namespace PaymentGateway.Api.Services
             _PaymentProviderClient = paymentProviderClient;
         }
 
-        public PostPaymentResponse GetPayment(Guid id)
+        public PostPaymentResponse? GetPayment(Guid id)
         {
             return _PaymentsRepository.Get(id);
         }

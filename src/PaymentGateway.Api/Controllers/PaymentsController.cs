@@ -30,12 +30,21 @@ public class PaymentsController : Controller
         {
             return new BadRequestObjectResult(ex.Message);
         }
+        catch (Exception)
+        {
+            return Problem("An unexpected error occurred");
+        }
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PostPaymentResponse?>> GetPaymentAsync(Guid id)
     {
         var payment = _paymentsService.GetPayment(id);
+
+        if (payment == null)
+        {
+            return NotFound($"Payment id: {id} not found" );
+        }
 
         return new OkObjectResult(payment);
     }
