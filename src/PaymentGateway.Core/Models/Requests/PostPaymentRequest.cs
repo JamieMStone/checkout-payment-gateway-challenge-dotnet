@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace PaymentGateway.Api.Models.Requests;
+namespace PaymentGateway.Core.Models.Requests;
 
 public class PostPaymentRequest
 {
@@ -12,7 +12,7 @@ public class PostPaymentRequest
     public int ExpiryYear { get; set; }
     [Required, RegularExpression("^(GBP|EUR|USD)$")]
     public string Currency { get; set; } = "";
-    [Required, Range(1, int.MaxValue)]
+    [Required, Range(1, 999999)]
     public int Amount { get; set; }
     [Required, Length(3, 4), RegularExpression(@"^[0-9]+$")]
     public string Cvv { get; set; } = "";

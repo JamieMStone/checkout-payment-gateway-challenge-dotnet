@@ -2,15 +2,18 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+
 using Moq;
+
 using PaymentGateway.Api.Controllers;
-using PaymentGateway.Api.Models;
-using PaymentGateway.Api.Models.Responses;
-using PaymentGateway.Api.Models.Requests;
-using PaymentGateway.Api.Services;
+using PaymentGateway.Core.Enums;
+using PaymentGateway.Core.Models.Requests;
+using PaymentGateway.Core.Models.Responses;
+using PaymentGateway.Services;
 using PaymentGateway.TestCommon;
 
 namespace PaymentGateway.Api.Tests;
@@ -39,7 +42,7 @@ public class PaymentsControllerTests
             .CreateClient();
     }
 
-#region Post Endpoint
+    #region Post Endpoint
 
     [Fact]
     public async Task PostPaymentReturnsOkWhenPaymentProcessedSuccessfully()
@@ -145,7 +148,7 @@ public class PaymentsControllerTests
 
     #endregion
 
-#region Get Endpoint
+    #region Get Endpoint
 
     [Fact]
     public async Task GetPaymentReturnsPaymentDetailsSuccessfully()
@@ -208,6 +211,6 @@ public class PaymentsControllerTests
         _mockLogger.VerifyLogError("An unexpected error occurred while retrieving payment");
     }
 
-#endregion
+    #endregion
 
 }

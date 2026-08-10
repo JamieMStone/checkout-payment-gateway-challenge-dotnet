@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using PaymentGateway.Api.Models.Requests;
-using PaymentGateway.Api.Models.Responses;
-using PaymentGateway.Api.Services;
+
+using PaymentGateway.Core.Models.Requests;
+using PaymentGateway.Core.Models.Responses;
+using PaymentGateway.Services;
 
 namespace PaymentGateway.Api.Controllers;
 
@@ -20,7 +21,7 @@ public class PaymentsController : Controller
     }
 
     [HttpPost]
-    public async Task<ActionResult<PostPaymentResponse?>> PostPaymentAsync([FromBody]PostPaymentRequest postPaymentRequest)
+    public async Task<ActionResult<PostPaymentResponse?>> PostPaymentAsync([FromBody] PostPaymentRequest postPaymentRequest)
     {
         if (!ModelState.IsValid)
         {
@@ -55,7 +56,7 @@ public class PaymentsController : Controller
 
             if (payment == null)
             {
-                return NotFound($"Payment id: {id} not found" );
+                return NotFound($"Payment id: {id} not found");
             }
 
             return new OkObjectResult(payment);

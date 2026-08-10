@@ -1,8 +1,9 @@
-﻿using PaymentGateway.Api.Models;
-using PaymentGateway.Api.Models.Requests;
-using PaymentGateway.Api.Models.Responses;
+﻿using PaymentGateway.Core.Enums;
+using PaymentGateway.Core.Models.Requests;
+using PaymentGateway.Core.Models.Responses;
+using PaymentGateway.Services.Models.Requests;
 
-namespace PaymentGateway.Api.Services
+namespace PaymentGateway.Services
 {
 
     public interface IPaymentService

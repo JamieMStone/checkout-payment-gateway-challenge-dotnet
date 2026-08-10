@@ -1,6 +1,6 @@
-using PaymentGateway.Api.Models;
-using PaymentGateway.Api.Models.Responses;
-using PaymentGateway.Api.Services;
+using PaymentGateway.Core.Enums;
+using PaymentGateway.Core.Models.Responses;
+using PaymentGateway.Services;
 
 namespace PaymentGateway.Service.Tests;
 

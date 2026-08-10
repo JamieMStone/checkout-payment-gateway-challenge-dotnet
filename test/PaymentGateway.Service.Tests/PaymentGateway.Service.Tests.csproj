@@ -23,8 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\PaymentGatewayServices\PaymentGateway.Services.csproj" />
-    <ProjectReference Include="..\..\PaymentGateway.Core\PaymentGateway.Core.csproj" />
+    <ProjectReference Include="..\..\src\PaymentGateway.Core\PaymentGateway.Core.csproj" />
+    <ProjectReference Include="..\..\src\PaymentGateway.Services\PaymentGateway.Services.csproj" />
     <ProjectReference Include="..\PaymentGateway.TestCommon\PaymentGateway.TestCommon.csproj" />
   </ItemGroup>
 

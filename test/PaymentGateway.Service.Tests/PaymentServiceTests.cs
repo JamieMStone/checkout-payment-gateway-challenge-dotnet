@@ -1,8 +1,10 @@
 using Moq;
-using PaymentGateway.Api.Models;
-using PaymentGateway.Api.Models.Requests;
-using PaymentGateway.Api.Models.Responses;
-using PaymentGateway.Api.Services;
+
+using PaymentGateway.Core.Enums;
+using PaymentGateway.Core.Models.Requests;
+using PaymentGateway.Core.Models.Responses;
+using PaymentGateway.Services;
+using PaymentGateway.Services.Models.Requests;
 using PaymentGateway.Services.Models.Responses;
 
 namespace PaymentGateway.Service.Tests;

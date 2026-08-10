@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
-using PaymentGateway.Api.Services;
+
+using PaymentGateway.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

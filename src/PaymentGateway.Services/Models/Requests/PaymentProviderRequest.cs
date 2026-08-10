@@ -1,4 +1,4 @@
-﻿namespace PaymentGateway.Api.Models.Requests
+﻿namespace PaymentGateway.Services.Models.Requests
 {
     public class PaymentProviderRequest
     {

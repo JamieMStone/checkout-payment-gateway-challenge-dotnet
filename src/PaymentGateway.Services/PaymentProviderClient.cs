@@ -1,11 +1,13 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+
 using Microsoft.Extensions.Logging;
-using PaymentGateway.Api.Models.Requests;
+
 using PaymentGateway.Services.Models;
+using PaymentGateway.Services.Models.Requests;
 using PaymentGateway.Services.Models.Responses;
 
-namespace PaymentGateway.Api.Services
+namespace PaymentGateway.Services
 {
     public interface IPaymentProviderClient
     {

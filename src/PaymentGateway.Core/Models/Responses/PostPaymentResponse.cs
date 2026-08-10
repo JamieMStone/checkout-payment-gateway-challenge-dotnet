@@ -1,4 +1,6 @@
-﻿namespace PaymentGateway.Api.Models.Responses;
+﻿using PaymentGateway.Core.Enums;
+
+namespace PaymentGateway.Core.Models.Responses;
 
 public class PostPaymentResponse
 {

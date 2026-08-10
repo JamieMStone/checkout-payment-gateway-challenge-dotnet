@@ -1,12 +1,15 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+
 using Moq;
-using PaymentGateway.Api.Models.Requests;
-using PaymentGateway.Api.Services;
+
+using PaymentGateway.Services;
 using PaymentGateway.Services.Models;
+using PaymentGateway.Services.Models.Requests;
 
 namespace PaymentGateway.Service.Tests;
 
