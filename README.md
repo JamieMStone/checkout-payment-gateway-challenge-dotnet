@@ -107,3 +107,15 @@ This would allow us to log data returned from the provider, giving more detailed
 
 - `POST /payments` - Process a payment
 - `GET /payments/{id}` - Retrieve payment status
+
+## Example POST request
+
+```
+{
+  "card_number": "2222405343248877",
+  "expiry_date": "04/2027",
+  "currency": "GBP",
+  "amount": 100,
+  "cvv": "123"
+}
+```
